@@ -43,8 +43,10 @@ docker run --rm -it -v "$PWD:/app" -w /app -p 4000:4000 \
    ```
    The service starts with no image in the repo and stays at 0 running tasks
    (the circuit breaker rolls the empty deployment back). That is expected.
-3. GitHub: create the `production` environment, add secret
-   `AWS_GITHUB_ACTIONS_ROLE_ARN` = `terraform output -raw ci_role_arn`, add
+3. GitHub: create the `production` environment, add the **repository**
+   secret `AWS_GITHUB_ACTIONS_ROLE_ARN` = `terraform output -raw ci_role_arn`
+   (not an environment secret: `deploy.yml` hands it to the reusable
+   workflows from jobs that have no environment), add
    `CLAUDE_CODE_OAUTH_TOKEN`, and apply `.github/rulesets/main.json` with
    aws-deployment-tooling's `scripts/apply-branch-ruleset.sh --ruleset`.
 4. Run the **Deploy** workflow by hand (workflow_dispatch). It builds the

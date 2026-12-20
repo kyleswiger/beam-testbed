@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   ci:
-    uses: kyleswiger/aws-reusable-workflows/.github/workflows/elixir-ci.yml@main
+    uses: kyleswiger/aws-reusable-workflows/.github/workflows/elixir-ci.yml@v1.2.1
     with:
       # This testbed has not added :credo, :sobelow, or :dialyxir; enabling
       # their gates makes CI fail before analysis can run. Keep the remaining

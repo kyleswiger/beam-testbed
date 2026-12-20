@@ -7,7 +7,6 @@
 # creates the ECR repo, role and service, run this once by hand to push the
 # first real image.
 #
-# TODO(pin): switch @main to @v1.1.0 once aws-reusable-workflows releases it.
 name: Deploy
 on:
   push:
@@ -25,10 +24,10 @@ concurrency:
 
 jobs:
   image:
-    uses: kyleswiger/aws-reusable-workflows/.github/workflows/oci-build-push.yml@main
+    uses: kyleswiger/aws-reusable-workflows/.github/workflows/oci-build-push.yml@v1.2.1
     with:
       registry: 495407107865.dkr.ecr.us-east-1.amazonaws.com
-      image: beam-testbed
+      image: beam-testbed-repo
       platforms: linux/arm64
       runner: ubuntu-24.04-arm
     secrets:
@@ -36,7 +35,7 @@ jobs:
 
   deploy:
     needs: image
-    uses: kyleswiger/aws-reusable-workflows/.github/workflows/ecs-deploy.yml@main
+    uses: kyleswiger/aws-reusable-workflows/.github/workflows/ecs-deploy.yml@v1.2.1
     with:
       cluster: beam-testbed
       service: beam-testbed
