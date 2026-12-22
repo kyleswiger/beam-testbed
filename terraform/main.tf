@@ -4,13 +4,17 @@
 # workflow owns the running image (ECR push + new task-definition revision).
 # Default VPC, public subnets, public IP: no NAT gateway, no VPC endpoints.
 
-# Module refs: bump both `?ref=` to the aws-deployment-tooling release tag that
-# contains ecs-fargate-service once PR #8 is released (Dependabot tracks it).
+# Module refs: both `?ref=` track an aws-deployment-tooling release tag
+# (Dependabot bumps them).
+#
+# Parked: both modules sit behind `var.enabled` (default false), so nothing
+# exists in AWS and the stack costs $0. Flip the default to bring it back.
 
 # 1. The service. Spot because this is a test stack; flip to FARGATE for
 #    anything that must not be interrupted.
 module "app" {
-  source = "github.com/kyleswiger/aws-deployment-tooling//terraform-modules/ecs-fargate-service?ref=0b3288767d4fc51f309a707f7947dd62a21814f6"
+  source = "github.com/kyleswiger/aws-deployment-tooling//terraform-modules/ecs-fargate-service?ref=v1.2.1"
+  count  = var.enabled ? 1 : 0
 
   name_prefix       = var.name_prefix
   container_name    = "app"
@@ -40,7 +44,8 @@ module "app" {
 # 2. Keyless CI role. The account already has the GitHub OIDC provider.
 #    Permissions are exactly what oci-build-push + ecs-deploy + terraform plan need.
 module "ci_role" {
-  source = "github.com/kyleswiger/aws-deployment-tooling//terraform-modules/github-oidc-role?ref=0b3288767d4fc51f309a707f7947dd62a21814f6"
+  source = "github.com/kyleswiger/aws-deployment-tooling//terraform-modules/github-oidc-role?ref=v1.2.1"
+  count  = var.enabled ? 1 : 0
 
   name_prefix          = var.name_prefix
   github_repo          = var.github_repo
@@ -52,7 +57,7 @@ module "ci_role" {
     "repo:${var.github_repo}:environment:production",
   ]
 
-  policy_statements = concat(module.app.ci_policy_statements, [
+  policy_statements = concat(module.app[0].ci_policy_statements, [
     {
       sid       = "TerraformPlanState"
       effect    = "Allow"
