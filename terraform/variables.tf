@@ -1,3 +1,9 @@
+variable "enabled" {
+  description = "Whether the stack exists. False parks it: every resource is destroyed (an idle ALB plus its public IPv4 addresses is ~$38/mo) and only this code remains."
+  type        = bool
+  default     = false
+}
+
 variable "name_prefix" {
   type    = string
   default = "beam-testbed"
