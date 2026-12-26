@@ -32,6 +32,9 @@ docker run --rm -it -v "$PWD:/app" -w /app -p 4000:4000 \
 
 ## First deploy (once)
 
+> **Parked.** `terraform/variables.tf` defaults `enabled = false`, so the stack
+> does not exist in AWS. Set it to `true` (and commit) before the steps below.
+
 1. Secret, outside Terraform:
    ```bash
    aws ssm put-parameter --name /beam-testbed/secret_key_base --type SecureString \
