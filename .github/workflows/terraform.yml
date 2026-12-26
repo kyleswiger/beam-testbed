@@ -21,11 +21,18 @@ jobs:
       - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: "1.9.6"
+      - run: terraform fmt -check -recursive
+      # The role below is part of the stack, so while the stack is parked
+      # (terraform/variables.tf, `enabled`) there is nothing to plan with and
+      # only the format check runs.
       - uses: aws-actions/configure-aws-credentials@v6
+        if: vars.STACK_ENABLED == 'true'
         with:
           role-to-assume: ${{ secrets.AWS_GITHUB_ACTIONS_ROLE_ARN }}
           aws-region: us-east-1
-      - run: terraform fmt -check -recursive
       - run: terraform init -input=false
+        if: vars.STACK_ENABLED == 'true'
       - run: terraform validate
+        if: vars.STACK_ENABLED == 'true'
       - run: terraform plan -input=false -no-color -lock=false
+        if: vars.STACK_ENABLED == 'true'

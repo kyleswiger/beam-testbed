@@ -33,7 +33,10 @@ docker run --rm -it -v "$PWD:/app" -w /app -p 4000:4000 \
 ## First deploy (once)
 
 > **Parked.** `terraform/variables.tf` defaults `enabled = false`, so the stack
-> does not exist in AWS. Set it to `true` (and commit) before the steps below.
+> does not exist in AWS. Set it to `true` (and commit) before the steps below,
+> and set the repository variable `STACK_ENABLED` to `true` after the apply:
+> until then the Deploy workflow and the Terraform plan step skip, because the
+> role they assume is part of the stack.
 
 1. Secret, outside Terraform:
    ```bash

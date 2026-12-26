@@ -24,6 +24,10 @@ concurrency:
 
 jobs:
   image:
+    # The stack is parked (terraform/variables.tf, `enabled`), and the role,
+    # ECR repo and service this needs only exist while it is up. Unset, both
+    # jobs skip instead of failing on every merge.
+    if: vars.STACK_ENABLED == 'true'
     uses: kyleswiger/aws-reusable-workflows/.github/workflows/oci-build-push.yml@v1.2.1
     with:
       registry: 495407107865.dkr.ecr.us-east-1.amazonaws.com
