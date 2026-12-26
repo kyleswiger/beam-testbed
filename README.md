@@ -33,7 +33,10 @@ docker run --rm -it -v "$PWD:/app" -w /app -p 4000:4000 \
 ## First deploy (once)
 
 > **Parked.** `terraform/variables.tf` defaults `enabled = false`, so the stack
-> does not exist in AWS. Set it to `true` (and commit) before the steps below.
+> does not exist in AWS. Set it to `true` (and commit) before the steps below,
+> and set the repository variable `STACK_ENABLED` to `true` after the apply:
+> until then the Deploy workflow and the Terraform plan step skip, because the
+> role they assume is part of the stack.
 
 1. Secret, outside Terraform:
    ```bash
@@ -46,8 +49,10 @@ docker run --rm -it -v "$PWD:/app" -w /app -p 4000:4000 \
    ```
    The service starts with no image in the repo and stays at 0 running tasks
    (the circuit breaker rolls the empty deployment back). That is expected.
-3. GitHub: create the `production` environment, add secret
-   `AWS_GITHUB_ACTIONS_ROLE_ARN` = `terraform output -raw ci_role_arn`, add
+3. GitHub: create the `production` environment, add the **repository**
+   secret `AWS_GITHUB_ACTIONS_ROLE_ARN` = `terraform output -raw ci_role_arn`
+   (not an environment secret: `deploy.yml` hands it to the reusable
+   workflows from jobs that have no environment), add
    `CLAUDE_CODE_OAUTH_TOKEN`, and apply `.github/rulesets/main.json` with
    aws-deployment-tooling's `scripts/apply-branch-ruleset.sh --ruleset`.
 4. Run the **Deploy** workflow by hand (workflow_dispatch). It builds the
